@@ -14,7 +14,7 @@ import {space} from 'sentry/styles/space';
 
 import {StatusCheckRuleForm} from './statusCheckRuleForm';
 import type {StatusCheckFilter, StatusCheckRule} from './types';
-import {bytesToMB, getDisplayUnit, getMeasurementLabel, getMetricLabel} from './types';
+import {bytesToMB, getDisplayUnit, getMetricLabel, getThresholdTypeLabel} from './types';
 
 interface Props {
   isExpanded: boolean;
@@ -66,7 +66,7 @@ export function StatusCheckRuleItem({
   const displayUnit = getDisplayUnit(rule.measurement);
   const displayValue = displayUnit === '%' ? rule.value : bytesToMB(rule.value);
   const valueWithUnit = `${displayValue} ${displayUnit}`;
-  const title = `${getMetricLabel(rule.metric)} • ${getMeasurementLabel(rule.measurement)} • ${valueWithUnit}`;
+  const title = `${getMetricLabel(rule.metric)} • ${getThresholdTypeLabel(rule.measurement)} • ${valueWithUnit}`;
 
   return (
     <ItemContainer>
