@@ -146,13 +146,20 @@ interface AutoSaveFieldProps<
    * confirm={(value) => value === 'dangerous' ? "This is irreversible!" : undefined}
    */
   confirm?: ConfirmConfig<z.infer<TSchema>[TFieldName]>;
+
+  /**
+   * Optional callback fired when the field value changes.
+   * Useful for observing the current value from outside the render prop.
+   */
+  onValueChange?: (value: z.infer<TSchema>[TFieldName]) => void;
 }
 
 export function AutoSaveField<
   TSchema extends z.ZodObject<z.ZodRawShape>,
   TFieldName extends Extract<keyof z.infer<TSchema>, string>,
 >(props: AutoSaveFieldProps<TSchema, TFieldName>) {
-  const {name, schema, initialValue, mutationOptions, confirm, children} = props;
+  const {name, schema, initialValue, mutationOptions, confirm, onValueChange, children} =
+    props;
 
   const id = useId();
   const mutation = useMutation(mutationOptions);
@@ -173,6 +180,9 @@ export function AutoSaveField<
         if (!fieldApi.state.meta.isDefaultValue) {
           void formApi.handleSubmit();
         }
+      },
+      onChange: ({formApi}) => {
+        onValueChange?.(formApi.state.values[name]);
       },
     },
     onSubmit: ({value}) => {
