@@ -60,3 +60,4 @@ class TriggeredRule:
     artifact_id: int
     app_id: str | None
     platform: str | None
+    build_configuration_name: str | None

@@ -727,6 +727,11 @@ def _compute_overall_status(
                                     artifact_id=artifact.id,
                                     app_id=artifact.app_id,
                                     platform=artifact.get_platform_label(),
+                                    build_configuration_name=(
+                                        artifact.build_configuration.name
+                                        if artifact.build_configuration
+                                        else None
+                                    ),
                                 )
                             )
 
