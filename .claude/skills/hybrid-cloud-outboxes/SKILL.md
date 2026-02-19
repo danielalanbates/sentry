@@ -260,8 +260,8 @@ Load `references/backfill.md` for the `replication_version` mechanism, option ke
 
 ## Step 7: Test Outbox-Based Replication
 
-> For detailed outbox test templates and copy-paste patterns, invoke the `hc-test-gen` skill.
-> The guidance below covers what to test; `hc-test-gen` covers how to generate the test code.
+> For detailed outbox test templates and copy-paste patterns, invoke the `hybrid-cloud-test-gen` skill.
+> The guidance below covers what to test; `hybrid-cloud-test-gen` covers how to generate the test code.
 
 ### 7.1 Core Test Utilities
 
