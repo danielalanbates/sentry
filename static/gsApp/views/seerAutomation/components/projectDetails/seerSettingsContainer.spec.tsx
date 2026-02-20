@@ -132,9 +132,8 @@ describe('SeerSettingsContainer', () => {
         {organization}
       );
 
-      await userEvent.click(
-        await screen.findByRole('checkbox', {name: /Hand off to Cursor/i})
-      );
+      await userEvent.click(await screen.findByRole('textbox', {name: /Coding Agent/i}));
+      await userEvent.click(await screen.findByText(cursorIntegration.name));
 
       await waitFor(() => expect(postRequest).toHaveBeenCalled());
       expect(postRequest).toHaveBeenCalledWith(
@@ -175,7 +174,8 @@ describe('SeerSettingsContainer', () => {
       );
 
       expect(await screen.findByText('Seer Agent')).toBeInTheDocument();
-      expect(screen.getByText('Coding Agent')).toBeInTheDocument();
+      // "Coding Agent" appears in both the panel header and the field label
+      expect(screen.getAllByText('Coding Agent').length).toBeGreaterThan(0);
     });
 
     it('enabling Cursor sets auto_create_pr to false regardless of automated_run_stopping_point', async () => {
@@ -197,9 +197,8 @@ describe('SeerSettingsContainer', () => {
         {organization}
       );
 
-      await userEvent.click(
-        await screen.findByRole('checkbox', {name: /Hand off to Cursor/i})
-      );
+      await userEvent.click(await screen.findByRole('textbox', {name: /Coding Agent/i}));
+      await userEvent.click(await screen.findByText(cursorIntegration.name));
 
       await waitFor(() => expect(postRequest).toHaveBeenCalled());
       expect(postRequest).toHaveBeenCalledWith(
@@ -264,12 +263,8 @@ describe('SeerSettingsContainer', () => {
         {organization}
       );
 
-      await userEvent.click(
-        await screen.findByRole('textbox', {name: /Coding Agent Integration/i})
-      );
-      await userEvent.click(
-        await screen.findByText(`${cursorIntegration.name} (${cursorIntegration.id})`)
-      );
+      await userEvent.click(await screen.findByRole('textbox', {name: /Coding Agent/i}));
+      await userEvent.click(await screen.findByText(cursorIntegration.name));
 
       await waitFor(() => expect(postRequest).toHaveBeenCalled());
       expect(postRequest).toHaveBeenCalledWith(
