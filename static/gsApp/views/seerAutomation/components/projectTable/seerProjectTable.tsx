@@ -10,6 +10,10 @@ import {
   useUpdateBulkAutofixAutomationSettings,
   type AutofixAutomationSettings,
 } from 'sentry/components/events/autofix/preferences/hooks/useBulkAutofixAutomationSettings';
+import {
+  useCodingAgentIntegrations,
+  type CodingAgentIntegration,
+} from 'sentry/components/events/autofix/useAutofix';
 import LoadingError from 'sentry/components/loadingError';
 import LoadingIndicator from 'sentry/components/loadingIndicator';
 import {SimpleTable} from 'sentry/components/tables/simpleTable';
@@ -20,6 +24,7 @@ import type {Sort} from 'sentry/utils/discover/fields';
 import {ListItemCheckboxProvider} from 'sentry/utils/list/useListItemCheckboxState';
 import type {ApiQueryKey} from 'sentry/utils/queryClient';
 import parseAsSort from 'sentry/utils/url/parseAsSort';
+import useOrganization from 'sentry/utils/useOrganization';
 import useProjects from 'sentry/utils/useProjects';
 
 import ProjectTableHeader from 'getsentry/views/seerAutomation/components/projectTable/seerProjectTableHeader';
@@ -36,10 +41,23 @@ function getDefaultAutofixSettings(projectId: string): AutofixAutomationSettings
 }
 
 export default function SeerProjectTable() {
+  const organization = useOrganization();
   const {projects, fetching, fetchError} = useProjects();
 
   const {pages: autofixAutomationSettings, isFetching: isFetchingSettings} =
     useGetBulkAutofixAutomationSettings();
+
+  const showCodingAgentPicker = organization.features.includes(
+    'seer-agent-pr-consolidation'
+  );
+  const {data: codingAgentData} = useCodingAgentIntegrations();
+  const automationEligibleIntegrations = useMemo<CodingAgentIntegration[] | undefined>(
+    () =>
+      showCodingAgentPicker
+        ? (codingAgentData?.integrations.filter(i => !i.requires_identity) ?? [])
+        : undefined,
+    [showCodingAgentPicker, codingAgentData]
+  );
 
   const [mutationData, setMutations] = useState<
     Record<string, Partial<AutofixAutomationSettings>>
@@ -187,6 +205,7 @@ export default function SeerProjectTable() {
                 ...mutationData[project.id],
               }}
               updateBulkAutofixAutomationSettings={updateBulkAutofixAutomationSettings}
+              automationEligibleIntegrations={automationEligibleIntegrations}
             />
           ))
         )}

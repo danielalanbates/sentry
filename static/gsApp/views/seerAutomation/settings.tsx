@@ -10,6 +10,7 @@ import {DEFAULT_CODE_REVIEW_TRIGGERS} from 'sentry/types/integrations';
 import type {Organization} from 'sentry/types/organization';
 import useOrganization from 'sentry/utils/useOrganization';
 
+import OrgCodingAgentSection from 'getsentry/views/seerAutomation/components/orgCodingAgentSection';
 import SeerSettingsPageWrapper from 'getsentry/views/seerAutomation/components/seerSettingsPageWrapper';
 import useCanWriteSettings from 'getsentry/views/seerAutomation/components/useCanWriteSettings';
 
@@ -209,6 +210,9 @@ export default function SeerAutomationSettings() {
           ]}
         />
       </Form>
+      {organization.features.includes('seer-agent-pr-consolidation') && (
+        <OrgCodingAgentSection />
+      )}
     </SeerSettingsPageWrapper>
   );
 }

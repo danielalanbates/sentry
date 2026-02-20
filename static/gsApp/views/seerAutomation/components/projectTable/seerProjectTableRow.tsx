@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 
 import {Checkbox} from '@sentry/scraps/checkbox';
+import {CompactSelect} from '@sentry/scraps/compactSelect';
 import {Flex} from '@sentry/scraps/layout';
 import {Link} from '@sentry/scraps/link';
 import {Switch} from '@sentry/scraps/switch';
@@ -16,12 +17,14 @@ import type {
   AutofixAutomationSettings,
   useUpdateBulkAutofixAutomationSettings,
 } from 'sentry/components/events/autofix/preferences/hooks/useBulkAutofixAutomationSettings';
+import type {CodingAgentIntegration} from 'sentry/components/events/autofix/useAutofix';
 import ProjectBadge from 'sentry/components/idBadge/projectBadge';
 import Placeholder from 'sentry/components/placeholder';
 import QuestionTooltip from 'sentry/components/questionTooltip';
 import {SimpleTable} from 'sentry/components/tables/simpleTable';
 import {IconWarning} from 'sentry/icons/iconWarning';
 import {t} from 'sentry/locale';
+import {PluginIcon} from 'sentry/plugins/components/pluginIcon';
 import type {Project} from 'sentry/types/project';
 import {useListItemCheckboxContext} from 'sentry/utils/list/useListItemCheckboxState';
 import useOrganization from 'sentry/utils/useOrganization';
@@ -35,6 +38,12 @@ interface Props {
   updateBulkAutofixAutomationSettings: ReturnType<
     typeof useUpdateBulkAutofixAutomationSettings
   >['mutate'];
+  /**
+   * When defined (even empty), shows a CompactSelect for choosing the coding
+   * agent instead of the legacy disabled switch. Pass undefined to render the
+   * old switch (flag off).
+   */
+  automationEligibleIntegrations?: CodingAgentIntegration[];
 }
 
 export default function SeerProjectTableRow({
@@ -42,6 +51,7 @@ export default function SeerProjectTableRow({
   isFetchingSettings,
   updateBulkAutofixAutomationSettings,
   project,
+  automationEligibleIntegrations,
 }: Props) {
   const organization = useOrganization();
   const canWrite = useCanWriteSettings();
@@ -148,7 +158,7 @@ export default function SeerProjectTableRow({
       <SimpleTable.RowCell justify="end">
         {isFetchingSettings ? (
           <Placeholder height="20px" width="36px" />
-        ) : (
+        ) : automationEligibleIntegrations === undefined ? (
           <Flex align="center" gap="sm">
             <Switch
               disabled
@@ -159,6 +169,26 @@ export default function SeerProjectTableRow({
               }}
             />
           </Flex>
+        ) : (
+          <CompactSelect
+            size="sm"
+            value={
+              autofixSettings.automationHandoff
+                ? String(autofixSettings.automationHandoff.integration_id)
+                : null
+            }
+            onChange={() => {
+              // TODO: wire to project field
+            }}
+            options={[
+              {value: null as string | null, label: t('Seer')},
+              ...automationEligibleIntegrations.map(i => ({
+                value: i.id,
+                label: i.name,
+                leadingItems: <PluginIcon pluginId={i.provider} size={16} />,
+              })),
+            ]}
+          />
         )}
       </SimpleTable.RowCell>
       <SimpleTable.RowCell justify="end">
