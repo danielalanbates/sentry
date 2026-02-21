@@ -107,7 +107,6 @@ class OrganizationEventsEndpoint(OrganizationEventsEndpointBase):
     def get_features(self, organization: Organization, request: Request) -> Mapping[str, bool]:
         feature_names = [
             "organizations:dashboards-mep",
-            "organizations:mep-rollout-flag",
             "organizations:performance-use-metrics",
             "organizations:profiling",
             "organizations:dynamic-sampling",
@@ -201,10 +200,7 @@ class OrganizationEventsEndpoint(OrganizationEventsEndpointBase):
         batch_features = self.get_features(organization, request)
 
         use_metrics = (
-            (
-                batch_features.get("organizations:mep-rollout-flag", False)
-                and batch_features.get("organizations:dynamic-sampling", False)
-            )
+            batch_features.get("organizations:dynamic-sampling", False)
             or batch_features.get("organizations:performance-use-metrics", False)
             or batch_features.get("organizations:dashboards-mep", False)
         )

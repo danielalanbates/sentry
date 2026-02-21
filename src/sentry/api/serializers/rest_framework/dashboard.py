@@ -189,7 +189,6 @@ class DashboardWidgetQuerySerializer(CamelSnakeSerializer[Dashboard]):
             return {}
 
         feature_names = [
-            "organizations:mep-rollout-flag",
             "organizations:dynamic-sampling",
             "organizations:performance-use-metrics",
             "organizations:dashboards-mep",
@@ -268,10 +267,7 @@ class DashboardWidgetQuerySerializer(CamelSnakeSerializer[Dashboard]):
                 self.context.get("organization"), self.context.get("user")
             )
             use_metrics = bool(
-                (
-                    batch_features.get("organizations:mep-rollout-flag", False)
-                    and batch_features.get("organizations:dynamic-sampling", False)
-                )
+                batch_features.get("organizations:dynamic-sampling", False)
                 or batch_features.get("organizations:performance-use-metrics", False)
                 or batch_features.get("organizations:dashboards-mep", False)
             )

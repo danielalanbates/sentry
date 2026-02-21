@@ -69,7 +69,6 @@ class OrganizationEventsStatsEndpoint(OrganizationEventsEndpointBase):
         feature_names = [
             "organizations:performance-use-metrics",
             "organizations:dashboards-mep",
-            "organizations:mep-rollout-flag",
             "organizations:use-metrics-layer",
             "organizations:starfish-view",
             "organizations:on-demand-metrics-extraction",
@@ -173,13 +172,10 @@ class OrganizationEventsStatsEndpoint(OrganizationEventsEndpointBase):
             use_metrics = (
                 batch_features.get("organizations:performance-use-metrics", False)
                 or batch_features.get("organizations:dashboards-mep", False)
-                or (
-                    batch_features.get("organizations:mep-rollout-flag", False)
-                    and features.has(
-                        "organizations:dynamic-sampling",
-                        organization=organization,
-                        actor=request.user,
-                    )
+                or features.has(
+                    "organizations:dynamic-sampling",
+                    organization=organization,
+                    actor=request.user,
                 )
             )
 

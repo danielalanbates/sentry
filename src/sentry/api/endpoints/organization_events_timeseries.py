@@ -105,7 +105,6 @@ class OrganizationEventsTimeseriesEndpoint(OrganizationEventsEndpointBase):
         feature_names = [
             "organizations:performance-use-metrics",
             "organizations:dashboards-mep",
-            "organizations:mep-rollout-flag",
         ]
         batch_features = features.batch_has(
             feature_names,
@@ -304,13 +303,10 @@ class OrganizationEventsTimeseriesEndpoint(OrganizationEventsEndpointBase):
         use_metrics = (
             batch_features.get("organizations:performance-use-metrics", False)
             or batch_features.get("organizations:dashboards-mep", False)
-            or (
-                batch_features.get("organizations:mep-rollout-flag", False)
-                and features.has(
-                    "organizations:dynamic-sampling",
-                    organization=organization,
-                    actor=request.user,
-                )
+            or features.has(
+                "organizations:dynamic-sampling",
+                organization=organization,
+                actor=request.user,
             )
         )
 
